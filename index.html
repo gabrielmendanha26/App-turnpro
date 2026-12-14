@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17632f">
+  <meta name="description" content="Monte uma rotina semanal de treino de futebol para jovens atletas.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Rotina de treino para jovens craques</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f1f4ea;
+      --surface: #fff;
+      --ink: #0f2418;
+      --muted: #51665a;
+      --turf: #17632f;
+      --turf-hover: #1f7a3b;
+      --line: #cdd8c6;
+      --accent: #f5c000;
+      --stripe: rgb(23 99 47 / 6%);
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c1d13;
+      --surface: #12291b;
+      --ink: #eef3e8;
+      --muted: #9db3a4;
+      --turf: #2e9a4d;
+      --turf-hover: #3fb35f;
+      --line: #244333;
+      --stripe: rgb(255 255 255 / 3%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background-color: var(--bg);
+      background-image: repeating-linear-gradient(90deg, var(--stripe) 0 64px, transparent 64px 128px);
+      color: var(--ink);
+      font: 400 16px/1.5 system-ui, sans-serif;
+    }
+    h1, h2, h3 { margin: 0; font-family: "Arial Narrow", system-ui, sans-serif; font-weight: 700; line-height: 1.05; }
+    header, main, footer { width: min(1100px, 100%); margin-inline: auto; padding-inline: 20px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 32px 12px; }
+    h1 { max-width: 14ch; font-size: clamp(2.2rem, 6vw, 3.6rem); }
+    header p { max-width: 46ch; margin: 10px 0 0; color: var(--muted); }
+    .pitch { position: relative; flex: none; width: 150px; height: 100px; border: 3px solid var(--turf); }
+    .pitch::before { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 3px solid var(--turf); content: ""; }
+    .pitch::after { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; border: 3px solid var(--turf); border-radius: 50%; content: ""; transform: translate(-50%, -50%); }
+    main { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; gap: 24px; padding-block: 12px 48px; }
+    .panel, .empty, .day, .tips { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .panel { position: sticky; top: 12px; padding: 20px; }
+    .panel h2 { margin-bottom: 12px; font-size: 1.5rem; }
+    label { display: block; margin: 12px 0 4px; font-size: .92rem; font-weight: 600; }
+    input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+    input[type="range"] { padding: 0; accent-color: var(--turf); }
+    .row, .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .row output { color: var(--turf); font: 700 1.3rem "Arial Narrow", system-ui, sans-serif; }
+    button { padding: 11px 15px; border: 0; border-radius: 6px; cursor: pointer; font: 600 1rem system-ui, sans-serif; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .primary { width: 100%; margin-top: 16px; background: var(--turf); color: #fff; }
+    .primary:hover { background: var(--turf-hover); }
+    .ghost { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+    .empty { padding: 32px; border-style: dashed; }
+    .empty h2 { margin-bottom: 8px; font-size: 1.8rem; }
+    .empty p, .meta { margin: 0; color: var(--muted); }
+    .top { flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+    .top h2 { font-size: 2rem; }
+    .meta { margin-bottom: 14px; }
+    .bar { height: 12px; margin: 10px 0 4px; overflow: hidden; border-radius: 6px; background: var(--line); }
+    .bar i { display: block; width: 0; height: 100%; background: var(--accent); transition: width .2s; }
+    .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 18px; }
+    .day { padding: 14px; border-top: 5px solid var(--turf); }
+    .day.rest { border-top-color: var(--line); background: transparent; }
+    .day h3 { font-size: 1.5rem; }
+    .sub, .exercise small { color: var(--muted); font-size: .9rem; }
+    .sub { margin-bottom: 8px; }
+    .exercise { margin-top: 10px; }
+    .exercise b { font-size: .95rem; }
+    .exercise label { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; font-size: .95rem; font-weight: 400; cursor: pointer; }
+    .exercise input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--turf); }
+    .exercise input:checked + span { color: var(--muted); text-decoration: line-through; }
+    .tips { margin-top: 18px; padding: 16px 18px; border-left: 5px solid var(--accent); }
+    .tips h3 { margin-bottom: 6px; font-size: 1.4rem; }
+    .tips ul { margin: 0; padding-left: 20px; }
+    .tips li { margin: 4px 0; }
+    .athletes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); font-size: .9rem; }
+    .chip.active { border-color: var(--turf); box-shadow: inset 0 0 0 1px var(--turf); }
+    .chip button { padding: 4px 8px; border-radius: 12px; background: transparent; color: var(--muted); }
+    footer { padding-bottom: 40px; }
+    footer details { margin: 8px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    footer summary { cursor: pointer; font-weight: 600; }
+    footer p { color: var(--muted); font-size: .92rem; }
+    #toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0)); left: 50%; padding: 10px 16px; transform: translateX(-50%); border-radius: 6px; background: var(--ink); color: var(--bg); opacity: 0; pointer-events: none; transition: opacity .2s; }
+    #toast.on { opacity: 1; }
+    @media (max-width: 820px) { main { grid-template-columns: 1fr; } .panel { position: static; } .pitch { display: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Monte a rotina de quem quer jogar profissionalmente</h1>
+      <p>Responda sobre o atleta e receba uma semana de treinos. Marque os exercícios feitos e acompanhe o progresso.</p>
+    </div>
+    <div class="pitch" aria-hidden="true"></div>
+  </header>
+  <main>
+    <section class="panel" aria-label="Perfil do atleta">
+      <h2>Perfil do atleta</h2>
+      <label for="name">Nome (opcional)</label><input id="name" autocomplete="off">
+      <label for="age">Idade</label><input id="age" type="number" min="10" max="25" value="15">
+      <label for="sport">Modalidade</label>
+      <select id="sport"><option value="campo">Futebol de campo</option><option value="society">Society</option><option value="futsal">Futsal</option></select>
+      <label for="position">Posição</label><select id="position"></select>
+      <label for="level">Nível atual</label>
+      <select id="level"><option value="0">Iniciante</option><option value="1" selected>Intermediário</option><option value="2">Avançado</option></select>
+      <div class="row"><label for="frequency">Treinos por semana</label><output id="frequency-value" for="frequency">4</output></div>
+      <input id="frequency" type="range" min="2" max="6" value="4">
+      <label for="duration">Duração de cada treino</label>
+      <select id="duration"><option>30</option><option>45</option><option selected>60</option><option>75</option><option>90</option></select>
+      <label for="focus">O que quer melhorar mais</label>
+      <select id="focus"><option value="geral">Equilíbrio geral</option><option value="passe">Passe e visão de jogo</option><option value="drible">Drible e condução</option><option value="finalizacao">Finalização</option><option value="resistencia">Resistência</option><option value="velocidade">Velocidade</option><option value="forca">Força e estabilidade</option></select>
+      <label for="place">Onde vai treinar</label>
+      <select id="place"><option value="campo">Campo ou quadra</option><option value="casa">Em casa, sem materiais</option></select>
+      <button class="primary" id="generate" type="button">Gerar rotina semanal</button>
+      <button class="primary" id="save-athlete" type="button">Salvar atleta na lista</button>
+    </section>
+    <div>
+      <div id="team"></div>
+      <section id="output" aria-live="polite">
+        <div class="empty"><h2>Sua semana de treino aparece aqui</h2><p>Preencha o perfil ao lado e toque em “Gerar rotina semanal”. Depois marque cada exercício feito e acompanhe a barra de progresso.</p></div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <details><summary>Política de privacidade</summary>
+      <p>Este aplicativo não exige cadastro e não envia dados pessoais para nenhum servidor. O perfil, as rotinas e as marcações ficam salvos apenas no navegador deste dispositivo.</p>
+      <p>Em aparelhos compartilhados, outras pessoas com acesso ao navegador podem ver esses dados. Use “Apagar meus dados” para removê-los.</p>
+      <p>Menores de 18 anos devem usar o app com acompanhamento de pai, mãe ou responsável.</p>
+    </details>
+    <details><summary>Termos de uso</summary>
+      <p>As rotinas são sugestões gerais de condicionamento e não substituem a orientação de treinador, profissional de Educação Física ou médico.</p>
+      <p>Procure avaliação médica antes de começar, principalmente se houver dor, doença ou lesão. Pare se sentir dor aguda, tontura ou falta de ar.</p>
+      <p>Não há garantia de resultado esportivo ou de carreira profissional. O uso é de responsabilidade do usuário e, no caso de menores, do responsável.</p>
+    </details>
+    <p><button class="ghost" id="clear-data" type="button">Apagar meus dados</button></p>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const days = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
+    const trainingDays = {2:[1,4], 3:[0,2,4], 4:[0,1,3,4], 5:[0,1,2,3,4], 6:[0,1,2,3,4,5]};
+    const positions = {
+      campo:[["goleiro","Goleiro"],["zagueiro","Zagueiro"],["lateral","Lateral"],["volante","Volante"],["meia","Meio-campo"],["ponta","Ponta"],["atacante","Atacante"]],
+      society:[["goleiro","Goleiro"],["fixo","Fixo"],["ala","Ala"],["meia","Meia"],["atacante","Pivô / atacante"]],
+      futsal:[["goleiro","Goleiro"],["fixo","Fixo"],["ala","Ala"],["pivo","Pivô"]]
+    };
+    const banks = {
+      tecnica:[["Controle orientado com os dois pés",12,"toques"],["Passes curtos na parede",15,"passes"],["Condução em slalom entre cones",20,"m"],["Domínio e passe em triângulo",10,"min"],["Embaixadinhas alternando os pés",20,"toques"]],
+      fisico:[["Agachamento livre",12,"repetições"],["Flexão de braço (apoie os joelhos se precisar)",8,"repetições"],["Prancha abdominal",30,"s"],["Afundo alternado",10,"repetições"],["Ponte de glúteo",12,"repetições"]],
+      tatico:[["Rondo 4x2: posse de bola em espaço curto",5,"min"],["Desmarques e movimentação sem bola",8,"repetições"],["Transição defesa-ataque 3x2",6,"jogadas"],["Saída de bola e linhas de passe",8,"min"]],
+      posicao:[["Passe entre linhas com giro de corpo",12,"passes"],["Controle e orientação sob pressão",10,"repetições"],["Chute de média distância",10,"chutes"],["Desarme e recuperação em 1x1",8,"disputas"]],
+      velocidade:[["Sprints de 20 m com recuperação caminhando",6,"tiros"],["Escada de agilidade",6,"passagens"],["Mudança de direção em T",6,"voltas"],["Corrida com bola em velocidade",6,"tiros"]],
+      jogo:[["Jogo reduzido 5x5 com dois toques",12,"min"],["Finalização após cruzamento",10,"chutes"],["Jogo em campo reduzido",10,"min"]],
+      casa:[["Toques rápidos na bola no lugar",30,"s"],["Controle com a sola em espaço pequeno",30,"s"],["Passes na parede alternando os pés",15,"passes"],["Embaixadinhas",20,"toques"],["Condução entre garrafas ou chinelos",15,"m"]]
+    };
+    const focusDrills = {
+      passe:["Passe de curta distância em um alvo",15,"passes"],
+      drible:["Condução com mudança de ritmo e direção",8,"voltas"],
+      finalizacao:["Finalização em cantos do gol",10,"chutes"],
+      resistencia:["Corrida contínua em ritmo leve",15,"min"],
+      velocidade:["Sprints curtos com bola e sem bola",6,"tiros"],
+      forca:["Circuito de estabilidade: prancha, ponte e afundo",3,"voltas"]
+    };
+    const $ = (selector) => document.querySelector(selector);
+    const state = { profile:null, checks:{}, athletes:[], current:null, total:0 };
+    const storageKey = "rotina-futebol";
+
+    function setPositions() {
+      const select = $("#position");
+      const previous = select.value;
+      select.replaceChildren(...positions[$("#sport").value].map(([value,label]) => new Option(label, value)));
+      if ([...select.options].some(option => option.value === previous)) select.value = previous;
+    }
+    function readProfile() {
+      return {
+        name: $("#name").value.trim(),
+        age: Math.min(25, Math.max(10, Number($("#age").value) || 15)),
+        sport: $("#sport").value,
+        position: $("#position").value,
+        level: Number($("#level").value),
+        frequency: Number($("#frequency").value),
+        duration: Number($("#duration").value),
+        focus: $("#focus").value,
+        place: $("#place").value
+      };
+    }
+    function save() {
+      if (state.current !== null && state.athletes[state.current]) {
+        state.athletes[state.current] = {profile:state.profile, checks:state.checks};
+      }
+      try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+      catch { toast("Não foi possível salvar neste dispositivo"); }
+    }
+    function toast(message) {
+      const element = $("#toast");
+      element.textContent = message;
+      element.classList.add("on");
+      window.setTimeout(() => element.classList.remove("on"), 2200);
+    }
+    function workout(profile) {
+      const sessions = trainingDays[profile.frequency];
+      const types = ["tecnica","fisico","tatico","posicao","velocidade","jogo"];
+      const count = profile.duration <= 30 ? 2 : profile.duration <= 45 ? 3 : 4;
+      const scale = [0.8, 1, 1.2][profile.level];
+      return days.map((day, index) => {
+        const session = sessions.indexOf(index);
+        if (session < 0) return {day, rest:true, title:"Recuperação", exercises:["Caminhada leve de 20 minutos ou alongamento","Durma de 8 a 10 horas e recupere bem"]};
+        const type = types[session];
+        const bank = profile.place === "casa" ? banks.casa : banks[type];
+        const warmup = profile.duration <= 30 ? 7 : 10;
+        const cooldown = profile.duration <= 30 ? 3 : 5;
+        const exercises = Array.from({length:Math.min(count,bank.length)}, (_, i) => {
+          const item = bank[(session + i) % bank.length];
+          return `${item[0]}: ${Math.max(1,Math.round(item[1] * scale))} ${item[2]}`;
+        });
+        if (profile.focus !== "geral" && session === sessions.length - 1) {
+          const extra = focusDrills[profile.focus];
+          exercises.push(`${extra[0]}: ${Math.max(1,Math.round(extra[1] * scale))} ${extra[2]}`);
+        }
+        return {
+          day, title:["Técnica com bola","Preparo físico","Tática e leitura","Específico da posição","Velocidade e agilidade","Jogo e finalização"][session],
+          minutes:profile.duration,
+          blocks:[
+            {title:"Aquecimento", minutes:warmup, exercises:["Trote leve e mobilidade de quadril e tornozelo","Ativação com bola e passes leves"]},
+            {title:"Bloco principal", minutes:profile.duration-warmup-cooldown, exercises},
+            {title:"Volta à calma", minutes:cooldown, exercises:["Caminhada leve e alongamento de pernas e costas","Hidrate-se e faça uma refeição equilibrada"]}
+          ]
+        };
+      });
+    }
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function render() {
+      if (!state.profile) return;
+      renderTeam();
+      const profile = state.profile;
+      const plan = workout(profile);
+      const output = $("#output");
+      output.replaceChildren();
+      const heading = element("div","top");
+      heading.append(element("h2","",profile.name ? `Rotina de ${profile.name}` : "Rotina semanal"));
+      const actions = element("div");
+      const copyButton = element("button","ghost","Copiar rotina");
+      copyButton.type = "button";
+      copyButton.addEventListener("click", () => copyPlan(plan, profile.name || "Rotina semanal"));
+      const resetButton = element("button","ghost","Zerar marcações");
+      resetButton.type = "button";
+      resetButton.addEventListener("click", () => { state.checks = {}; save(); render(); });
+      actions.append(copyButton, document.createTextNode(" "), resetButton);
+      heading.append(actions);
+      output.append(heading);
+      const posLabel = $("#position").selectedOptions[0]?.textContent || "";
+      output.append(element("p","meta",`${profile.frequency} treinos por semana de ${profile.duration} minutos${profile.place === "casa" ? " em casa" : ""} · ${["iniciante","intermediário","avançado"][profile.level]} · ${profile.sport} · ${posLabel}`));
+      const progress = element("div","bar");
+      progress.setAttribute("role","progressbar");
+      progress.setAttribute("aria-label","Progresso da semana");
+      progress.setAttribute("aria-valuemin","0");
+      progress.setAttribute("aria-valuemax","100");
+      const fill = document.createElement("i");
+      progress.append(fill);
+      const progressText = element("p","meta");
+      output.append(progress, progressText);
+      const daysGrid = element("div","days");
+      let total = 0;
+      plan.forEach((session, dayIndex) => {
+        const card = element("article",`day${session.rest ? " rest" : ""}`);
+        card.append(element("h3","",session.day), element("div","sub",session.rest ? session.title : `${session.title} · ${session.minutes} min`));
+        if (session.rest) {
+          session.exercises.forEach(text => card.append(element("p","",text)));
+        } else {
+          session.blocks.forEach((block, blockIndex) => {
+            const section = element("div","exercise");
+            const title = element("b","",block.title);
+            section.append(title, document.createTextNode(` ${block.minutes} min`));
+            block.exercises.forEach((text, exerciseIndex) => {
+              const label = document.createElement("label");
+              const checkbox = document.createElement("input");
+              const id = `${dayIndex}-${blockIndex}-${exerciseIndex}`;
+              checkbox.type = "checkbox";
+              checkbox.checked = Boolean(state.checks[id]);
+              checkbox.addEventListener("change", () => {
+                state.checks[id] = checkbox.checked;
+                save();
+                updateProgress();
+                renderTeam();
+              });
+              label.append(checkbox, element("span","",text));
+              section.append(label);
+              total++;
+            });
+            card.append(section);
+          });
+        }
+        daysGrid.append(card);
+      });
+      state.total = total;
+      output.append(daysGrid);
+      const tips = element("div","tips");
+      tips.append(element("h3","","Para evoluir com segurança"));
+      const list = document.createElement("ul");
+      [
+        profile.age < 15 ? "Até os 14 anos, priorize técnica, coordenação e exercícios com o peso do corpo; evite cargas pesadas." : "Aumente a carga aos poucos para evitar lesões.",
+        "Durma de 8 a 10 horas, beba água e mantenha uma alimentação variada.",
+        "Cansaço é normal; dor aguda não é. Se doer, pare e fale com um treinador ou médico.",
+        "Use esta rotina como complemento ao treino com o time e à orientação de um profissional."
+      ].forEach(text => list.append(element("li","",text)));
+      tips.append(list);
+      output.append(tips);
+      function updateProgress() {
+        const completed = Object.values(state.checks).filter(Boolean).length;
+        const percent = total ? Math.round(completed / total * 100) : 0;
+        fill.style.width = `${percent}%`;
+        progress.setAttribute("aria-valuenow",String(percent));
+        progressText.textContent = `${completed} de ${total} exercícios concluídos (${percent}%)`;
+      }
+      updateProgress();
+    }
+    function copyPlan(plan, title) {
+      const text = `${title}\n\n${plan.map(session => {
+        const blocks = session.rest ? session.exercises.map(item => `  - ${item}`).join("\n") :
+          session.blocks.map(block => `${block.title}:\n${block.exercises.map(item => `  - ${item}`).join("\n")}`).join("\n");
+        return `${session.day} - ${session.rest ? "Descanso ativo" : `${session.title} (${session.minutes} min)`}\n${blocks}`;
+      }).join("\n\n")}`;
+      if (!navigator.clipboard) { toast("A cópia não está disponível neste navegador"); return; }
+      navigator.clipboard.writeText(text).then(() => toast("Rotina copiada"), () => toast("Não foi possível copiar"));
+    }
+    function renderTeam() {
+      const team = $("#team");
+      team.replaceChildren();
+      if (!state.athletes.length) return;
+      const wrap = element("div","tips");
+      wrap.append(element("h3","",`Meus atletas (${state.athletes.length})`));
+      const chips = element("div","athletes");
+      state.athletes.forEach((athlete,index) => {
+        const chip = element("div",`chip${state.current === index ? " active" : ""}`);
+        const choose = element("button","",`${athlete.profile.name || `Atleta ${index + 1}`} · ${athlete.profile.age} anos`);
+        choose.type = "button";
+        choose.addEventListener("click", () => {
+          state.current = index;
+          state.profile = athlete.profile;
+          state.checks = athlete.checks || {};
+          fillForm(athlete.profile);
+          save();
+          render();
+        });
+        const remove = element("button","","×");
+        remove.type = "button";
+        remove.setAttribute("aria-label",`Remover ${athlete.profile.name || `atleta ${index + 1}`}`);
+        remove.addEventListener("click", () => {
+          state.athletes.splice(index,1);
+          if (state.current === index) state.current = null;
+          else if (state.current > index) state.current--;
+          save();
+          renderTeam();
+        });
+        chip.append(choose,remove);
+        chips.append(chip);
+      });
+      wrap.append(chips);
+      team.append(wrap);
+    }
+    function fillForm(profile) {
+      $("#name").value = profile.name || "";
+      $("#age").value = profile.age;
+      $("#sport").value = profile.sport || "campo";
+      setPositions();
+      $("#position").value = profile.position;
+      $("#level").value = profile.level;
+      $("#frequency").value = profile.frequency;
+      $("#frequency-value").textContent = profile.frequency;
+      $("#duration").value = profile.duration;
+      $("#focus").value = profile.focus;
+      $("#place").value = profile.place || "campo";
+    }
+    $("#frequency").addEventListener("input", event => { $("#frequency-value").textContent = event.target.value; });
+    $("#sport").addEventListener("change", setPositions);
+    $("#generate").addEventListener("click", () => {
+      state.profile = readProfile();
+      state.checks = {};
+      state.current = null;
+      save();
+      render();
+      $("#output").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    $("#save-athlete").addEventListener("click", () => {
+      const profile = readProfile();
+      if (!profile.name) { toast("Digite o nome do atleta para salvar"); $("#name").focus(); return; }
+      const index = state.athletes.findIndex(item => item.profile.name.toLocaleLowerCase() === profile.name.toLocaleLowerCase());
+      state.profile = profile;
+      if (index >= 0) {
+        state.athletes[index] = {profile, checks:state.athletes[index].checks || {}};
+        state.current = index;
+        state.checks = state.athletes[index].checks;
+      } else {
+        state.checks = {};
+        state.athletes.push({profile,checks:state.checks});
+        state.current = state.athletes.length - 1;
+      }
+      save();
+      render();
+      toast("Atleta salvo na lista");
+    });
+    $("#clear-data").addEventListener("click", () => {
+      if (window.confirm("Apagar todos os atletas, rotinas e marcações salvos neste dispositivo?")) {
+        localStorage.removeItem(storageKey);
+        window.location.reload();
+      }
+    });
+    setPositions();
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && typeof saved === "object") {
+        state.athletes = Array.isArray(saved.athletes) ? saved.athletes : [];
+        state.profile = saved.profile || null;
+        state.checks = saved.checks || {};
+        state.current = Number.isInteger(saved.current) ? saved.current : null;
+        if (state.profile) { fillForm(state.profile); render(); }
+        else renderTeam();
+      }
+    } catch { toast("Não foi possível carregar os dados salvos"); }
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(error => console.error("Falha ao registrar o app offline:", error));
+      });
+    }
+  </script>
+</body>
+</html>
